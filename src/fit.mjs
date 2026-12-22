@@ -67,8 +67,8 @@ export function readFit(buf) {
             if (ts != null) lastTs = ts;
             if (d.global === 18) {
                 if (v[2] != null && sessionStart == null) sessionStart = ms(v[2]);
-                // Zwift can write a summary-only FIT with no start_time. The
-                // session timestamp is its end and total_elapsed_time is in ms.
+                // Zwift kann eine FIT-Datei nur mit Zusammenfassung ohne Startzeit schreiben.
+                // Der Sitzungszeitstempel ist das Ende, die Dauer steht in Millisekunden.
                 if (ts != null && v[7] != null && inferredStart == null)
                     inferredStart = ms(ts) - v[7];
                 continue;

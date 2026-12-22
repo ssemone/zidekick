@@ -144,8 +144,8 @@ export class Tracker {
                 if (start) {
                     chosen = start;
                 } else {
-                    // A road can occur several times in an own route. Each
-                    // occurrence must remain plausible for the full join time.
+                    // Eine Straße kann in einer eigenen Route mehrfach vorkommen. Jede
+                    // Stelle muss über die gesamte Einstiegszeit plausibel bleiben.
                     const maxJump = Math.max(30000, speedCm * dt * 3 + 20000);
                     const previous = this.ownCandidates || [];
                     this.ownCandidates = candidates.map(c => {

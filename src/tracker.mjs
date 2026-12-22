@@ -121,8 +121,7 @@ export class Tracker {
         const speedCm = (state.speed || 0) / 3.6 * 100; // km/h -> cm/s
         let chosen = null;
         // Einrasten über die ganze Route (beim Start und nach einem Sprung).
-        const lock = () => {
-            const cands = this._candidates(state, 0);
+        const lock = (cands = this._candidates(state, 0)) => {
             if (!cands.length) return null;
             // Kurz nach dem Start gilt die früheste passende Stelle. Beim Einstieg mitten in der
             // Fahrt hilft Zwifts Checkpoint-Zähler bei Strecken, die eine Stelle mehrfach passieren.
@@ -139,14 +138,24 @@ export class Tracker {
             // Eigene Route: erst am Start einrasten (das Navi führt dorthin), damit eine Anfahrt, die
             // die Route unterwegs kreuzt, nicht mitten in der Runde beginnt. Fährt man aber eine
             // Minute lang auf der Route, gilt das als bewusster Einstieg mitten darin.
-            if (chosen && this.route.own && chosen.u > L0 + OWN_START_ZONE) {
-                const start = this._candidates(state, 0).find(c => c.u <= L0 + OWN_START_ZONE);
-                if (start) chosen = start;
-                else {
-                    if (this.ownSince == null) this.ownSince = now;
-                    if (now - this.ownSince < OWN_JOIN_MS) chosen = null;
+            if (chosen && this.route.own) {
+                const candidates = this._candidates(state, 0);
+                const start = candidates.find(c => c.u <= L0 + OWN_START_ZONE);
+                if (start) {
+                    chosen = start;
+                } else {
+                    // A road can occur several times in an own route. Each
+                    // occurrence must remain plausible for the full join time.
+                    const maxJump = Math.max(30000, speedCm * dt * 3 + 20000);
+                    const previous = this.ownCandidates || [];
+                    this.ownCandidates = candidates.map(c => {
+                        const compatible = previous.filter(p => c.u >= p.u - BACK_TOLERANCE && c.u <= p.u + maxJump);
+                        return {...c, since: compatible.length ? Math.min(...compatible.map(p => p.since)) : now};
+                    });
+                    chosen = lock(this.ownCandidates.filter(c => now - c.since >= OWN_JOIN_MS));
                 }
-            } else if (!chosen) this.ownSince = null;
+            } else if (!chosen) this.ownCandidates = null;
+            if (chosen) this.ownCandidates = null;
         } else if (state.distance != null && state.distance < 300 && this.u > L0 + 100000 && (this.ticks = (this.ticks || 0) + 1) < 90) {
             chosen = lock(); // Aktivität gerade erst begonnen, Anzeige steht aber weit hinten: neu einrasten
         } else {

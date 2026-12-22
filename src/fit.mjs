@@ -31,7 +31,7 @@ export function readFit(buf) {
     if (hs + buf.readUInt32LE(4) > buf.length) throw bad(); // abgeschnitten
     const defs = new Array(16).fill(null);
     const records = [];
-    let sessionStart = null, lastTs = 0, pos = hs;
+    let sessionStart = null, inferredStart = null, lastTs = 0, pos = hs;
     try {
         while (pos < end) {
             const h = buf[pos++];
@@ -65,7 +65,14 @@ export function readFit(buf) {
                 if (off < (lastTs & 0x1F)) ts += 0x20;
             }
             if (ts != null) lastTs = ts;
-            if (d.global === 18) { if (v[2] != null && sessionStart == null) sessionStart = ms(v[2]); continue; }
+            if (d.global === 18) {
+                if (v[2] != null && sessionStart == null) sessionStart = ms(v[2]);
+                // Zwift can write a summary-only FIT with no start_time. The
+                // session timestamp is its end and total_elapsed_time is in ms.
+                if (ts != null && v[7] != null && inferredStart == null)
+                    inferredStart = ms(ts) - v[7];
+                continue;
+            }
             if (ts == null) continue;
             const r = {t: ms(ts)};
             if (v[7] != null) r.power = v[7];
@@ -81,8 +88,9 @@ export function readFit(buf) {
             records.push(r);
         }
     } catch (e) { throw bad(); }
-    if (!records.length && sessionStart == null) throw bad();
-    return {start: sessionStart ?? records[0].t, records};
+    const start = sessionStart ?? inferredStart ?? records[0]?.t;
+    if (start == null) throw bad();
+    return {start, records};
 }
 
 // Alle *.fit im Ordner „Activities“ des Zwift-Datenordners, mit Änderungszeit (ms);

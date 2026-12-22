@@ -6,6 +6,11 @@ Was sich von Version zu Version an ZIDEKICK (vorher „Zwift Routen-Navi“) ge�
 
 ## Unveröffentlicht
 
+Vorschlag: 0.9.1
+
+- Eigene Routen: Der Einstieg mitten in wiederholte Straßenabschnitte rastet zuverlässiger ein.
+- Aktivitäten: FIT-Dateien ohne Startzeit lassen sich anhand der Sitzungsdauer einlesen.
+
 ## 0.9.0 – 2026-12-20
 
 - Kopplung: Abbiegen, Automatik, Routen ändern und Einstellungen gehen im Heimnetz nur noch von gekoppelten

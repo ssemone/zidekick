@@ -1459,6 +1459,12 @@ server.on('error', e => {
     setTimeout(() => process.exit(1), 200);
 });
 server.listen(PORT, '0.0.0.0', () => {
+    // Erst nach erfolgreichem Binden öffnen. Ein fremder Dienst kann keine Bereitschaft vortäuschen.
+    if (nativeLauncher) process.stdout.write('ready\n');
+    if (MAC && args.includes('--mac-open') && !REPLAY_FILE && !args.includes('--ohne-fenster')) {
+        spawn('/usr/bin/open', [`http://127.0.0.1:${PORT}/steuerung`], {stdio: 'ignore'})
+            .on('error', e => console.warn('Steuerung nicht geöffnet:', e.message));
+    }
     console.log(`${appName(true)} läuft${DEMO ? ' im DEMO-Modus' : ''}${RUN ? ' (Laufen)' : ''}.`);
     console.log(db.source ? `  Routendaten: ${db.byHash.size} Routen aus ${db.source}` : '  Zwift-Daten nicht gefunden: Ordner in der Steuerung angeben.');
     console.log(zwift.install ? `  Zwift-Programm: ${zwift.install}` : '  Zwift-Programm nicht gefunden: ohne Kreuzungen und Landkarte (Ordner in der Steuerung angeben).');
@@ -1489,12 +1495,6 @@ server.listen(PORT, '0.0.0.0', () => {
             if (!segPending.includes(e)) segPending.push(e);
             if (segPending.length > 200) segPending.splice(0, segPending.length - 200);
         });
-    // Erst nach erfolgreichem Binden öffnen. Ein fremder Dienst kann keine Bereitschaft vortäuschen.
-    if (nativeLauncher) process.stdout.write('ready\n');
-    if (MAC && args.includes('--mac-open') && !REPLAY_FILE && !args.includes('--ohne-fenster')) {
-        spawn('/usr/bin/open', [`http://127.0.0.1:${PORT}/steuerung`], {stdio: 'ignore'})
-            .on('error', e => console.warn('Steuerung nicht geöffnet:', e.message));
-    }
         // Zwift hat eine Wertung gestoppt: Lage daraus lernen (nur im laufenden Betrieb, nicht beim Nachlesen).
         log.on('timing', t => {
             const named = learner.setName(t.hash, t.name);

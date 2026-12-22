@@ -17,9 +17,7 @@ arrow keys on the Zwift PC to turn and to make a U-turn (see below; can be switc
 - The only outside connection is to your own Zwift account.
 - Zwift's files stay untouched: ZIDEKICK only reads them.
 
-**Platforms:** Windows is officially supported. macOS support is experimental, and testers are very welcome:
-tell us in an [issue](https://github.com/zidekick/zidekick/issues/new/choose) how it went. Turning by
-tap and auto-steer are Windows only.
+**Platforms:** Windows is officially supported. macOS support is experimental. Please report navigation and steering results from a real ride in an [issue](https://github.com/zidekick/zidekick/issues/new/choose).
 
 ## What auto-steer is for
 
@@ -348,7 +346,7 @@ makes a U-turn). This is the only place where ZIDEKICK does more than read.
   shows a hint.
 - Only paired devices (QR code or code from the control panel) and the Zwift PC itself can trigger
   these keys. The control panel lists the paired devices and can remove them again.
-- Windows only. `ZIDEKICK starten.cmd --nur-lesen` switches the feature off.
+- On macOS, steering requires Accessibility permission. Use `--nur-lesen` to switch steering off.
 
 ### Auto-steer (“Auto”)
 

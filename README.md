@@ -17,7 +17,7 @@ am Zwift-PC die Pfeiltasten zum Abbiegen und Wenden (siehe unten; abschaltbar).
 - Die einzige Verbindung nach außen ist die zu deinem eigenen Zwift-Konto.
 - Zwifts Dateien bleiben unberührt: ZIDEKICK liest sie nur.
 
-**Plattformen:** Windows wird offiziell unterstützt. macOS ist ungetestet, Tester sind herzlich
+**Plattformen:** Windows wird offiziell unterstützt. macOS-Unterstützung ist experimentell, Tester sind herzlich
 willkommen: Erzähl uns in einem [Issue](https://github.com/zidekick/zidekick/issues/new/choose), wie
 es gelaufen ist. Abbiegen per Tipp und die Automatik gibt es nur unter Windows.
 
@@ -123,6 +123,22 @@ kleinen Open-Source-Projekten normal:
 
 Danach fragt Windows nicht mehr. Wer vorher nachsehen möchte, was gestartet wird: Der komplette
 Quellcode liegt in diesem Repository.
+
+### macOS aus dem Quellcode starten oder bauen
+
+Mit Node.js ab Version 22 startest du ZIDEKICK über `Start ZIDEKICK.command` oder mit
+`npm start`. Die Steuerung liegt standardmäßig unter `http://localhost:8787/steuerung`.
+Zum Abbiegen aus dem Quellcode und für die nativen Tests brauchst du Apples
+Kommandozeilenwerkzeuge mit Swift. Ohne diese Werkzeuge bleibt die Karte verfügbar.
+`npm start -- --nur-lesen` deaktiviert Eingaben.
+
+Mit `tools/build-macos-installer.sh [Zielordner]` erstellst du ein DMG für die Architektur
+des Macs (Apple Silicon oder Intel). Das Skript lädt eine festgelegte Node.js-Version und prüft
+die SHA-256-Prüfsumme. Für einen Offline-Bau gib das passende Archiv mit
+`ZIDEKICK_NODE_ARCHIVE` an. Baue aus einem sauberen Checkout. Ergänze neue Dateien für
+den Betrieb in `packaging/macos/runtime-files.txt`.
+
+Für die Nutzung auf macOS bitte vorerst aus dem Quellcode starten. Das DMG-Skript dient der lokalen Entwicklung. Für eine öffentliche Verteilung fehlen Developer-ID-Signatur und Notarisierung.
 
 ### Zwift woanders installiert?
 

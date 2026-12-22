@@ -17,7 +17,7 @@ arrow keys on the Zwift PC to turn and to make a U-turn (see below; can be switc
 - The only outside connection is to your own Zwift account.
 - Zwift's files stay untouched: ZIDEKICK only reads them.
 
-**Platforms:** Windows is officially supported. macOS is untested, and testers are very welcome:
+**Platforms:** Windows is officially supported. macOS support is experimental, and testers are very welcome:
 tell us in an [issue](https://github.com/zidekick/zidekick/issues/new/choose) how it went. Turning by
 tap and auto-steer are Windows only.
 
@@ -121,6 +121,21 @@ time you double-click `ZIDEKICK starten.cmd`. This is normal for small open-sour
 
 Windows won't ask again after that. If you want to check what runs first: the complete source
 code is in this repository.
+
+### macOS source checkout
+
+Install Node.js 22 or later. Start with `Start ZIDEKICK.command` or run `npm start` from the
+checkout and open `http://localhost:8787/steuerung`. Use `npm run demo` for a simulated ride
+using the installed Zwift routes. ZIDEKICK reads the world archives from
+`~/Library/Application Support/Zwift` and logs from `~/Documents/Zwift` when present.
+
+Running the steering helper from source and running the native tests require Apple’s
+command-line tools with Swift. Without them the source launcher can still display the map.
+Steering requires Accessibility access for the app running
+the helper. Keep Zwift in front and test a manual turn before enabling Auto on the map.
+Use `npm start -- --nur-lesen` to disable steering.
+
+For now, macOS users should run from source. The experimental DMG build script is for local development. Public distribution requires Developer ID signing and notarization.
 
 ### Zwift installed somewhere else?
 

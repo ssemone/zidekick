@@ -39,13 +39,43 @@ try {
         try { readFit(b); } catch (e) { msg = e.message; }
         check(msg === 'FIT', `kaputt wirft Error('FIT'): ${name}`, String(msg));
     }
+    // Zusammenfassung ohne start_time und ohne Records (z. B. abgebrochene Fahrt).
+    const summaryBody = Buffer.alloc(1 + 5 + 9 + 1 + 12);
+    let p = 0;
+    summaryBody[p++] = 0x40; summaryBody[p++] = 0; summaryBody[p++] = 0;
+    summaryBody.writeUInt16LE(18, p); p += 2; summaryBody[p++] = 3;
+    for (const [num, type] of [[253, 0x86], [2, 0x86], [7, 0x86]]) {
+        summaryBody[p++] = num; summaryBody[p++] = 4; summaryBody[p++] = type;
+    }
+    summaryBody[p++] = 0;
+    summaryBody.writeUInt32LE(Math.round((start + 5000) / 1000) - 631065600, p); p += 4;
+    summaryBody.writeUInt32LE(0xffffffff, p); p += 4;
+    summaryBody.writeUInt32LE(5000, p);
+    const summaryHeader = Buffer.alloc(14);
+    summaryHeader[0] = 14; summaryHeader.writeUInt32LE(summaryBody.length, 4); summaryHeader.write('.FIT', 8);
+    const summary = readFit(Buffer.concat([summaryHeader, summaryBody]));
+    check(summary.start === start && summary.records.length === 0, 'Zusammenfassung ohne Startzeit');
+
     // echte Datei, wenn vorhanden
     let real = null;
     try { const d = findDataDir().dir; if (d) real = fitFiles(d).sort((a, b) => b.mtime - a.mtime)[0]; } catch {}
     if (real) {
         const fs = await import('node:fs');
         const f = readFit(fs.readFileSync(real.file));
-        check(f.records.length > 60, 'echte Datei hat > 60 Records', `${f.records.length} in ${real.file}`);
+        // Die neueste Datei kann eine reine Zusammenfassung sein.
+        // Für die Record-Prüfung die neueste lesbare Datei mit Messpunkten nehmen.
+        let activity = f;
+        if (!activity.records.length) {
+            const d = findDataDir().dir;
+            for (const candidate of fitFiles(d).sort((a, b) => b.mtime - a.mtime).slice(1)) {
+                try {
+                    const parsed = readFit(fs.readFileSync(candidate.file));
+                    if (parsed.records.length) { activity = parsed; break; }
+                } catch { /* andere unvollständige Datei */ }
+            }
+        }
+        if (activity.records.length) check(activity.records.length > 60, 'echte Fahrt hat > 60 Records', String(activity.records.length));
+        else console.log('Echte Records: übersprungen (nur Zusammenfassungen).');
         check(f.start > Date.UTC(2015, 0, 1), 'echte Datei: Startzeit plausibel', String(f.start));
     } else console.log('Echte Zwift-Datei: übersprungen (keine gefunden).');
 } catch (e) { abort(e); }

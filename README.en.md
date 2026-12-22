@@ -17,9 +17,9 @@ arrow keys on the Zwift PC to turn and to make a U-turn (see below; can be switc
 - The only outside connection is to your own Zwift account.
 - Zwift's files stay untouched: ZIDEKICK only reads them.
 
-**Platforms:** Windows is officially supported. macOS is untested, and testers are very welcome:
-tell us in an [issue](https://github.com/zidekick/zidekick/issues/new/choose) how it went. Turning by
-tap and auto-steer are Windows only.
+**Platforms:** Windows is officially supported. macOS support is experimental.
+Route loading supports Zwift's world WAD archives. Live tracking and steering need verification
+on a real Mac ride. Report results in an [issue](https://github.com/zidekick/zidekick/issues/new/choose).
 
 ## What auto-steer is for
 
@@ -88,7 +88,7 @@ program folder but in a fixed place per user:
 | System | Data folder |
 |---|---|
 | Windows | `%LOCALAPPDATA%\ZIDEKICK` |
-| macOS | `~/Library/Application Support/ZIDEKICK` (untested) |
+| macOS | `~/Library/Application Support/ZIDEKICK` |
 | Linux | `~/.local/share/ZIDEKICK` (untested) |
 
 The folder is hidden. In the control panel under “Advanced”, **“Your data”** shows the path and **“Open folder”** opens it.
@@ -122,22 +122,63 @@ time you double-click `ZIDEKICK starten.cmd`. This is normal for small open-sour
 Windows won't ask again after that. If you want to check what runs first: the complete source
 code is in this repository.
 
+### macOS disk image
+
+Open the macOS DMG and drag ZIDEKICK to Applications. Launch it from Applications and use
+the menu-bar item to open the control panel or quit. The DMG includes Node and a compiled
+steering helper. The menu reads the language saved in the control panel each time it opens.
+The build targets macOS 13.5 or later. The oldest target and Intel still need hardware tests.
+Use the included live-ride checklist to verify the installation.
+
+Both the app and the double-click source launcher use port 8787 and the same private
+Application Support folder. Quit the running copy before starting another. Open Log shows
+`protokoll.log`. The main and steering logs each keep one previous file and rotate at
+2 MiB. Review logs before sharing. Old `launcher.log` files are left in place.
+
+The development image is ad-hoc signed and is not notarized. A public release should use
+Developer ID signing and notarization. With Zwift in front, a manual turn requests missing
+Accessibility permission. Verify the app in System Settings → Privacy & Security → Accessibility
+before granting access. Retry the manual turn before enabling Auto. Automatic turns never
+request permission.
+
+To build an architecture-specific image on macOS, install Apple's command-line developer
+tools and run `tools/build-macos-installer.sh [output-directory]`. The script downloads
+a pinned official Node archive and verifies its SHA-256. For an offline build, set
+`ZIDEKICK_NODE_ARCHIVE` to the matching archive. Build separately on Apple Silicon and
+Intel for both architectures. Build from a clean checkout. When adding a runtime file,
+update `packaging/macos/runtime-files.txt`. See
+[the live-ride checklist](packaging/macos/live-ride-checklist.md).
+
+### macOS source checkout
+
+Install Node.js 22 or later. Start with `Start ZIDEKICK.command` or run `npm start` from the
+checkout and open `http://localhost:8787/steuerung`. Use `npm run demo` for a simulated ride
+using the installed Zwift routes. ZIDEKICK reads the world archives from
+`~/Library/Application Support/Zwift` and logs from `~/Documents/Zwift` when present.
+
+Running the steering helper from source and running the native tests require Apple’s
+command-line tools with Swift. Without them the source launcher can still display the map.
+Steering requires Accessibility access for the app running
+the helper. Keep Zwift in front and test a manual turn before enabling Auto on the map.
+Use `npm start -- --nur-lesen` to disable steering.
+
 ### Zwift installed somewhere else?
 
 ZIDEKICK looks for Zwift itself: the data (routes and `Log.txt`) in `%LOCALAPPDATA%\Zwift` or
 `Documents\Zwift`, the program where Windows lists it as installed, otherwise under
-`C:\Program Files (x86)\Zwift`. On macOS the locations are guesses (`~/Documents/Zwift`,
-`~/Library/Application Support/Zwift`, `/Applications/Zwift.app`).
+`C:\Program Files (x86)\Zwift`. On macOS the default locations are `~/Documents/Zwift`,
+`~/Library/Application Support/Zwift`, and `/Applications/Zwift.app`.
 
 If ZIDEKICK cannot find something, the control panel shows **“Zwift not found”** at the top. Enter the
 folder there or, on Windows, pick it with **“Choose folder…”**, then **“Check and save”**. ZIDEKICK
 works out whether it is the data or the program folder, remembers it and uses it right away, without a
 restart. The folder above it (e.g. `D:\Games` with `Zwift` inside), the file `Log.txt` or
-`ZwiftLauncher.exe` work too. If only the program folder is missing, navigation still works, just
-without junctions for auto-steer and without the detailed land map. What ZIDEKICK found is listed
+`ZwiftLauncher.exe` work too. On Windows, navigation can still work without the program
+folder, with limited auto-steer and map detail. On macOS that folder supplies the route archives. What ZIDEKICK found is listed
 in the control panel under “Advanced” → “Zwift folders”, where it can be changed as well.
 
-Look at it without Zwift: `npm run demo` shows a simulated ride at `http://localhost:8787`.
+Look at it without signing in: `npm run demo` shows a simulated ride at `http://localhost:8787`.
+The demo still needs locally installed Zwift route data.
 `node src/server.mjs --demo <route ID>` picks another route.
 
 ### Package for testers
@@ -333,7 +374,8 @@ makes a U-turn). This is the only place where ZIDEKICK does more than read.
   shows a hint.
 - Only paired devices (QR code or code from the control panel) and the Zwift PC itself can trigger
   these keys. The control panel lists the paired devices and can remove them again.
-- Windows only. `ZIDEKICK starten.cmd --nur-lesen` switches the feature off.
+- On macOS, input requires Accessibility permission. The DMG includes the compiled helper.
+  `--nur-lesen` switches the feature off on either platform.
 
 ### Auto-steer (“Auto”)
 
@@ -618,10 +660,10 @@ unofficial API is at your own risk.
 | `--daten <folder>` | data folder for this start (otherwise the [fixed place](#updating)) |
 | `--ohne-fenster` | do not open the control panel in the browser on start |
 | `--poll 2000` | interval of position requests in milliseconds (at least 1000; below 2000 Zwift blocks temporarily) |
-| `--demo [route ID]` | simulated ride, without Zwift and without signing in |
+| `--demo [route ID]` | simulated ride with local Zwift routes, without signing in |
 | `--speedup 20` | time lapse in demo mode |
 | `--zwift-install <folder>` | Zwift program folder for this start (takes precedence over the one saved in the control panel) |
-| `--zwift-daten <folder>` | Zwift data folder with `Logs` and `dlc` for this start |
+| `--zwift-daten <folder>` | Zwift data folder with `Logs` and, on Windows, `dlc` for this start |
 
 ## Known limitations
 
@@ -630,8 +672,11 @@ unofficial API is at your own risk.
   90°. The ⟳ button corrects that and remembers it per world.
 - On some loop courses Zwift’s data lacks the short link from the lap end back to the lap start.
   There the display pauses briefly and jumps ahead with the new lap.
-- Zwift’s **“Videos”** route category (real-world courses as video, with Zwift+) is not supported
-  yet. Zwift stores no route or map data for them on the PC, so ZIDEKICK cannot show a course there.
+- On macOS, Zwift Video route tracking uses checkpoint XML in Zwift’s local Mochi cache.
+  The companion map serves only the active Video route. Ordinary replays ignore the cache.
+  The route must have been downloaded by Zwift. Video routes support the map and progress
+  display, with live moving telemetry still requiring verification. Planning, saving as a custom route
+  and steering are unavailable for video routes. Windows video support is not implemented.
 
 ## Checking
 

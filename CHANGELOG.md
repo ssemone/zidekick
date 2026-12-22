@@ -6,6 +6,32 @@ Was sich von Version zu Version an ZIDEKICK (vorher „Zwift Routen-Navi“) ge�
 
 ## Unveröffentlicht
 
+- Eigene Routen: Beim Einstieg mitten in der Fahrt bleibt jede passende Straßenstelle getrennt
+  vorgemerkt, damit wiederholte Abschnitte nicht zu einem falschen Einrasten führen.
+- FIT: Zusammenfassungen ohne Einzelmessungen oder Startzeit werden anhand der Sitzungszeit
+  und Dauer gelesen, sofern diese Angaben vorhanden sind.
+- macOS: ZIDEKICK liest Routendaten aus Zwifts lokalen Welt-WADs. Die Windows-DLC-Route bleibt
+  unverändert verfügbar. Programm- und Datenordner werden beim Wechsel neu eingelesen.
+- macOS: Ein nativer Helfer unterstützt Abbiegen per Tipp und die freiwillig aktivierte Automatik.
+  Eingaben gehen gezielt an Zwift. Vor jedem Tastendruck oder Klick muss das Spiel aktiv sein.
+  Die Freigabe für Bedienungshilfen wird nur bei einem manuellen Abbiegeversuch angefordert.
+- macOS: Ein DMG lässt sich für Apple Silicon oder Intel bauen. Es enthält ZIDEKICK zum Ziehen
+  nach „Programme“, Node.js, den kompilierten Abbiege-Helfer und eine Checkliste für echte Fahrten.
+  Das Programm hat ein Finder-Symbol und ein monochromes Symbol in der Menüleiste.
+  Menü und Fehlermeldungen folgen der gewählten Sprache. Beide Starter verwenden Port 8787
+  und öffnen die Steuerung erst, wenn der eigene Server bereit ist.
+- macOS: Das Paket ist für macOS ab 13.5 gebaut. Der Helfer prüft Zwifts Codesignatur.
+  Beide Starter schützen den Datenordner. Diagnoseprotokolle werden begrenzt und die
+  Karte gibt nur die aktive Videoroute frei.
+- Zwift Video: Auf macOS liest ZIDEKICK verfügbare Checkpoints aus Zwifts lokalem Mochi-Cache.
+  Videorouten werden anhand von Straße und Position erkannt und auf der Karte angezeigt.
+  Beim Wechsel auf eine normale Straße bleibt die Videoroute nicht mehr aktiv. Planung, Speichern
+  als eigene Route und Abbiegen bleiben für Videorouten deaktiviert. Die Bewegung während einer echten
+  Videofahrt muss noch geprüft werden.
+- Tests: Synthetische Prüfungen für Mac-WADs und Video-Cache ergänzen die Routen- und
+  Ordnerprüfungen. Weitere Tests prüfen Sprachwechsel, Fokuswechsel beim Abbiegen,
+  Berechtigungen und den Wechsel von Video zu normalen Straßen. Der macOS-Paketbau prüft die SHA-256 des eingebundenen Node-Archivs.
+
 ## 0.9.0 – 2026-12-20
 
 - Kopplung: Abbiegen, Automatik, Routen ändern und Einstellungen gehen im Heimnetz nur noch von gekoppelten

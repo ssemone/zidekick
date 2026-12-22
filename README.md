@@ -17,9 +17,9 @@ am Zwift-PC die Pfeiltasten zum Abbiegen und Wenden (siehe unten; abschaltbar).
 - Die einzige Verbindung nach außen ist die zu deinem eigenen Zwift-Konto.
 - Zwifts Dateien bleiben unberührt: ZIDEKICK liest sie nur.
 
-**Plattformen:** Windows wird offiziell unterstützt. macOS ist ungetestet, Tester sind herzlich
-willkommen: Erzähl uns in einem [Issue](https://github.com/zidekick/zidekick/issues/new/choose), wie
-es gelaufen ist. Abbiegen per Tipp und die Automatik gibt es nur unter Windows.
+**Plattformen:** Windows wird offiziell unterstützt. Die Unterstützung für macOS ist experimentell.
+ZIDEKICK liest dort die lokalen Weltarchive von Zwift. Bitte prüfe die Navigation und das Abbiegen
+bei einer echten Fahrt und berichte in einem [Issue](https://github.com/zidekick/zidekick/issues/new/choose).
 
 ## Wofür die Automatik da ist
 
@@ -89,7 +89,7 @@ Programmordner, sondern an einem festen Ort je Benutzer:
 | System | Datenordner |
 |---|---|
 | Windows | `%LOCALAPPDATA%\ZIDEKICK` |
-| macOS | `~/Library/Application Support/ZIDEKICK` (ungetestet) |
+| macOS | `~/Library/Application Support/ZIDEKICK` |
 | Linux | `~/.local/share/ZIDEKICK` (ungetestet) |
 
 Der Ordner ist versteckt. In der Steuerung zeigt unter „Erweitert“ **„Deine Daten“** den Pfad, **„Ordner öffnen“** öffnet ihn.
@@ -124,22 +124,57 @@ kleinen Open-Source-Projekten normal:
 Danach fragt Windows nicht mehr. Wer vorher nachsehen möchte, was gestartet wird: Der komplette
 Quellcode liegt in diesem Repository.
 
+### macOS installieren
+
+Öffne die DMG-Datei und ziehe ZIDEKICK nach „Programme“. Starte die App dort. Über das Symbol
+in der Menüleiste öffnest du die Steuerung und das Protokoll oder beendest die App. Das Menü
+übernimmt beim Öffnen die in der Steuerung gespeicherte Sprache. Das Paket enthält Node.js und
+den kompilierten Helfer zum Abbiegen. Der Testbuild ist ad hoc signiert und nicht notarisiert.
+Prüfe die Herkunft der App, bevor du sie freigibst. Das Paket ist für macOS ab 13.5 gebaut.
+Tests auf dieser Mindestversion und auf Intel-Macs stehen noch aus.
+
+Die App und der Doppelklick-Starter verwenden Port 8787 und denselben privaten Ordner in
+„Application Support“. Beende vor einem Wechsel die laufende Version. Das Menü öffnet
+`protokoll.log`. Haupt- und Automatikprotokoll wechseln bei 2 MiB zur nächsten Datei
+und behalten je eine Vorgängerdatei. Prüfe Protokolle vor dem Teilen. Eine vorhandene
+`launcher.log` bleibt erhalten.
+
+Der erste manuelle Abbiegeversuch bei aktivem Zwift kann die Freigabe für Bedienungshilfen
+anfordern. Prüfe den Eintrag unter „Systemeinstellungen → Datenschutz & Sicherheit →
+Bedienungshilfen“. Aktiviere die Automatik erst nach einem erfolgreichen manuellen Versuch.
+Siehe auch die [Checkliste für eine echte Fahrt](packaging/macos/live-ride-checklist.md).
+
+### macOS aus dem Quellcode starten oder bauen
+
+Mit Node.js ab Version 22 startest du ZIDEKICK über `Start ZIDEKICK.command` oder mit
+`npm start`. Die Steuerung liegt standardmäßig unter `http://localhost:8787/steuerung`.
+Zum Abbiegen aus dem Quellcode und für die nativen Tests brauchst du Apples
+Kommandozeilenwerkzeuge mit Swift. Ohne diese Werkzeuge bleibt die Karte verfügbar.
+`npm start -- --nur-lesen` deaktiviert Eingaben.
+
+Mit `tools/build-macos-installer.sh [Zielordner]` erstellst du ein DMG für die Architektur
+des Macs (Apple Silicon oder Intel). Das Skript lädt eine festgelegte Node.js-Version und prüft
+die SHA-256-Prüfsumme. Für einen Offline-Bau gib das passende Archiv mit
+`ZIDEKICK_NODE_ARCHIVE` an. Baue aus einem sauberen Checkout. Ergänze neue Dateien für
+den Betrieb in `packaging/macos/runtime-files.txt`.
+
 ### Zwift woanders installiert?
 
 ZIDEKICK sucht Zwift selbst: die Daten (Routen und `Log.txt`) in `%LOCALAPPDATA%\Zwift` oder
 `Dokumente\Zwift`, das Programm dort, wo Windows es als installiert führt, sonst unter
-`C:\Program Files (x86)\Zwift`. Unter macOS sind die Orte vermutet (`~/Documents/Zwift`,
-`~/Library/Application Support/Zwift`, `/Applications/Zwift.app`).
+`C:\Program Files (x86)\Zwift`. Unter macOS liegen die Logs üblicherweise in `~/Documents/Zwift`.
+ZIDEKICK sucht die Weltarchive in `~/Library/Application Support/Zwift` und im Zwift-App-Paket.
 
 Findet ZIDEKICK etwas nicht, steht in der Steuerung oben **„Zwift nicht gefunden“**. Dort den Ordner
 eintragen oder unter Windows mit **„Ordner auswählen…“** wählen, dann **„Prüfen und speichern“**.
 ZIDEKICK erkennt selbst, ob es der Daten- oder der Programmordner ist, merkt ihn sich und nutzt ihn
 sofort, ohne Neustart. Es geht auch der Ordner darüber (z. B. `D:\Spiele` mit `Zwift` darin),
-die Datei `Log.txt` oder die `ZwiftLauncher.exe`. Fehlt nur der Programmordner, läuft die
-Navigation trotzdem, nur ohne Kreuzungen für die Automatik und ohne feine Landkarte. Was ZIDEKICK
+die Datei `Log.txt` oder die `ZwiftLauncher.exe`. Unter Windows funktioniert die Navigation ohne Programmordner
+mit Einschränkungen bei Automatik und Landkarte. Auf dem Mac enthält dieser Ordner die Weltarchive. Was ZIDEKICK
 gefunden hat, steht in der Steuerung unter „Erweitert“ → „Zwift-Ordner“; dort lässt es sich auch ändern.
 
-Ohne Zwift ansehen: `npm run demo` zeigt eine simulierte Fahrt auf `http://localhost:8787`.
+`npm run demo` zeigt auf `http://localhost:8787` eine simulierte Fahrt ohne Anmeldung.
+Dafür müssen die Routendaten von Zwift lokal vorhanden sein.
 Eine andere Route wählt `node src/server.mjs --demo <Routen-ID>`.
 
 ### Paket für Tester
@@ -342,7 +377,8 @@ lange gedrückt wendet). Das ist die einzige Stelle, an der ZIDEKICK nicht nur l
   zeigt einen Hinweis.
 - Nur gekoppelte Geräte (QR-Code oder Code aus der Steuerung) und der Zwift-PC selbst können diese
   Tasten auslösen. Die Steuerung listet die gekoppelten Geräte und kann sie wieder entfernen.
-- Nur unter Windows. `ZIDEKICK starten.cmd --nur-lesen` schaltet die Funktion ab.
+- Unter macOS braucht ZIDEKICK Zugriff auf die Bedienungshilfen. Mit der Startoption
+  `--nur-lesen` schaltest du das Abbiegen auf beiden Plattformen ab.
 
 ### Automatisch abbiegen („Auto“)
 
@@ -639,10 +675,10 @@ Nutzung der inoffiziellen API geschieht auf eigenes Risiko.
 | `--daten <Ordner>` | Datenordner für diesen Start (sonst der [feste Ort](#neue-version)) |
 | `--ohne-fenster` | Steuerung beim Start nicht automatisch im Browser öffnen |
 | `--poll 2000` | Abstand der Positionsabfragen in Millisekunden (mindestens 1000; unter 2000 sperrt Zwift zeitweise) |
-| `--demo [Routen-ID]` | simulierte Fahrt, ohne Zwift und ohne Anmeldung |
+| `--demo [Routen-ID]` | simulierte Fahrt mit lokalen Zwift-Routen, ohne Anmeldung |
 | `--speedup 20` | Zeitraffer im Demo-Modus |
 | `--zwift-install <Ordner>` | Zwift-Programmordner für diesen Start (geht dem in der Steuerung gespeicherten vor) |
-| `--zwift-daten <Ordner>` | Zwift-Datenordner mit `Logs` und `dlc` für diesen Start |
+| `--zwift-daten <Ordner>` | Zwift-Datenordner mit `Logs` und unter Windows `dlc` für diesen Start |
 
 ## Bekannte Grenzen
 
@@ -651,9 +687,12 @@ Nutzung der inoffiziellen API geschieht auf eigenes Risiko.
   um 90° gedreht erscheinen. Der Knopf ⟳ korrigiert das und merkt es sich je Welt.
 - Bei einigen Rundkursen fehlt in Zwifts Daten das kurze Verbindungsstück vom Rundenende zurück
   zum Rundenstart. Dort bleibt die Anzeige kurz stehen und springt mit der neuen Runde weiter.
-- Zwifts Routenkategorie **„Videos“** (echte Strecken als Video, mit Zwift+) wird noch nicht
-  unterstützt. Zwift legt für sie keine Routen- oder Kartendaten auf dem PC ab, deshalb kann
-  ZIDEKICK dort keine Strecke zeigen.
+- Für **Zwift Video** (Zwift+) liest ZIDEKICK auf dem Mac die Streckenpunkte aus Zwifts lokalem
+  Mochi-Cache. Nur die aktive Videoroute ist auf der Karte abrufbar. Beim Nachspielen bleibt
+  dieser Cache standardmäßig unbenutzt. Wähle die Strecke in Zwift aus. Erst nach dem Herunterladen kann ZIDEKICK die Karte
+  und den Fortschritt anzeigen. Die Anzeige während einer echten Videofahrt ist noch zu prüfen.
+  Planen, Speichern als eigene Route und Abbiegen sind für Videos deaktiviert.
+  Unter Windows werden Videorouten bislang nicht unterstützt.
 
 ## Prüfen
 

@@ -450,3 +450,85 @@ export function loadMacRoutes(installDir, learned = {}) {
     }
     return byHash.size ? {source: installDir, byHash, byWorld} : null;
 }
+
+// Video-Routen haben eigene Koordinaten außerhalb der Climb-Portal-Welten.
+// route in its own namespace, outside the Climb Portal world IDs.
+export const VIDEO_WORLD_BASE = 5000000000;
+export const isVideoWorld = world => world >= VIDEO_WORLD_BASE;
+
+// Zwifts Mochi-Cache enthält auch Videos und Manifeste. Nur Routen-XML lesen.
+export function loadVideoRoutes(cacheDir = process.platform === 'darwin'
+    ? path.join(os.homedir(), 'Library', 'Caches', 'Zwift', 'mochi') : null) {
+    const byHash = new Map(), byWorld = new Map();
+    if (!cacheDir) return {byHash, byWorld};
+    let files;
+    try {
+        if (!fs.lstatSync(cacheDir).isDirectory()) return {byHash, byWorld};
+        files = fs.readdirSync(cacheDir).filter(n => /^\d+$/.test(n));
+    } catch { return {byHash, byWorld}; }
+    for (const name of files) {
+        let fd;
+        try {
+            const file = path.join(cacheDir, name);
+            fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+            const stat = fs.fstatSync(fd);
+            const size = stat.size;
+            if (!stat.isFile() || size < 50 || size > 32 * 1024 * 1024) continue;
+            const header = Buffer.alloc(Math.min(512, size));
+            fs.readSync(fd, header, 0, header.length, 0);
+            const start = header.toString('utf8');
+            if (!/^\s*<VERSION>/.test(start)) continue;
+            const match = start.match(/<route\s+[^>]*nameHash="(\d+)"/);
+            if (!match) continue;
+            const hash = Number(match[1]);
+            if (!Number.isInteger(hash) || hash < 0 || hash > 0xffffffff || byHash.has(hash)) continue;
+            const data = Buffer.alloc(size);
+            if (fs.readSync(fd, data, 0, size, 0) !== size) continue;
+            const xml = data.toString('utf8');
+            const world = VIDEO_WORLD_BASE + hash;
+            const route = parseInlineWorld(world, [xml], [])[0];
+            if (!route) continue;
+            route.video = true;
+            route.selectable = false;
+            route.videoRoads = new Set([...route.lap.road, ...(route.leadin?.road || [])]);
+            byHash.set(route.hash, route);
+            byWorld.set(world, [route]);
+        } catch { /* a partially downloaded or unreadable cache entry */ }
+        finally { if (fd != null) try { fs.closeSync(fd); } catch {} }
+    }
+    return {byHash, byWorld};
+}
+
+// Straße und Position müssen zur Videoroute passen. Ein alter Log-Eintrag reicht nicht.
+export function videoRouteForState(db, state, logHash) {
+    if (!db.byHash.size || state.roadId == null) return null;
+    const matches = r => {
+        if (!r?.video || !r.videoRoads.has(state.roadId)) return false;
+        if (!Number.isFinite(state.x) || !Number.isFinite(state.z)) return true;
+        for (const track of [r.leadin, r.lap]) {
+            if (!track) continue;
+            for (let i = 0; i < track.x.length; i++) {
+                if (track.road[i] === state.roadId && Math.hypot(track.x[i] - state.x, track.z[i] - state.z) < 30000) return true;
+            }
+        }
+        return false;
+    };
+    for (const hash of [logHash, state.routeId]) {
+        const route = db.byHash.get(hash);
+        if (matches(route)) return route;
+    }
+    const candidates = [...db.byHash.values()].filter(matches);
+    return candidates.length === 1 ? candidates[0] : null;
+}
+
+// At spawn Zwift can report a position just before the first checkpoint.
+export function videoStartState(route, state) {
+    const t = route?.leadin || route?.lap;
+    if (!route?.video || !t || state.roadId !== t.road[0] || state.roadTime == null ||
+        !Number.isFinite(state.x) || !Number.isFinite(state.z)) return state;
+    if (state.roadTime <= t.t[0] && Math.abs(state.roadTime - t.t[0]) < 0.01 &&
+        Math.hypot(state.x - t.x[0], state.z - t.z[0]) < 2000) {
+        return {...state, roadTime: t.t[0], forward: !!t.fwd[0]};
+    }
+    return state;
+}

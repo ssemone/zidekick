@@ -662,6 +662,8 @@ Nutzung der inoffiziellen API geschieht auf eigenes Risiko.
 
 ## Bekannte Grenzen
 
+- Für Zwift Video (Zwift+) liest ZIDEKICK auf dem Mac die lokalen Checkpoints aus Zwifts Mochi-Cache. Die Karte zeigt die aktive Videoroute. Planung und Abbiegen bleiben deaktiviert. Die Bewegung bei einer echten Videofahrt muss noch geprüft werden.
+
 - Die Karte zeigt das Straßennetz als Linien, kein Landschaftsbild.
 - Norden ist oben; das wurde für Richmond an einer echten Fahrt geprüft. Andere Welten können
   um 90° gedreht erscheinen. Der Knopf ⟳ korrigiert das und merkt es sich je Welt.

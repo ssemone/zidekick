@@ -640,6 +640,8 @@ unofficial API is at your own risk.
 
 ## Known limitations
 
+- On macOS, Zwift Video tracking reads checkpoints from the local Mochi cache. The map shows the active video route. Planning and steering remain disabled. Moving telemetry needs a live ride check.
+
 - The map shows the road network as lines, not a landscape image.
 - North is up; this was checked for Richmond on a real ride. Other worlds may appear rotated by
   90°. The ⟳ button corrects that and remembers it per world.

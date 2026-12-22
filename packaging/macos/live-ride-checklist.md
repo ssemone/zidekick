@@ -41,6 +41,16 @@
   steer manually if the map or input is wrong. Test U-turns separately if needed.
 - Check phone pairing, wake behavior and reconnect after a brief network interruption.
 
+## Zwift Video (with Zwift+)
+
+- Select a downloaded video in Zwift. Check the map at the start and compare progress
+  with Zwift while moving, after pausing and near the finish.
+- Verify that steering, Auto and saving the video as a custom route are unavailable.
+- With two videos cached, switch between them. Check that the map follows the active
+  video and that requests for the previous route and map return HTTP 404.
+- Switch to a regular road. Check that the video disappears, the correct world appears
+  and manual turns become available again. If possible, repeat with a Climb Portal ride.
+
 ## Report
 
 Record macOS and Zwift versions, Mac architecture, route and world, what happened and

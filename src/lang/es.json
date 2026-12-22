@@ -555,5 +555,7 @@
  "Dieses Gerät ist nicht gekoppelt. Im Menü „Gerät koppeln“ wählen und den Code aus der Steuerung am Zwift-PC eingeben oder den QR-Code dort scannen.": "Este dispositivo no está emparejado. Elige «Emparejar dispositivo» en el menú e introduce el código del panel de control en el PC de Zwift, o escanea allí el código QR.",
  "Abbiegen per Tipp ist auf diesem System nicht verfügbar.": "El giro mediante pulsación no está disponible en este sistema.",
  "Auf diesem System nicht verfügbar.": "No disponible en este sistema.",
- "Erlaube in den Systemeinstellungen die Bedienungshilfen für ZIDEKICK.": "Permite el acceso de accesibilidad para la aplicación que ejecuta ZIDEKICK en Ajustes del Sistema."
+ "Erlaube in den Systemeinstellungen die Bedienungshilfen für ZIDEKICK.": "Permite el acceso de accesibilidad para la aplicación que ejecuta ZIDEKICK en Ajustes del Sistema.",
+ "Abbiegen ist auf Zwift-Video-Routen nicht verfügbar.": "La selección de giro no está disponible en las rutas de Zwift Video.",
+ "Video-Routen werden in Zwift ausgewählt.": "Las rutas de vídeo se seleccionan en Zwift."
 }

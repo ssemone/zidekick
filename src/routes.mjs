@@ -452,7 +452,7 @@ export function loadMacRoutes(installDir, learned = {}) {
 }
 
 // Video-Routen haben eigene Koordinaten außerhalb der Climb-Portal-Welten.
-// route in its own namespace, outside the Climb Portal world IDs.
+// Jede Videoroute erhält einen eigenen Bereich außerhalb der Climb-Portal-Welten.
 export const VIDEO_WORLD_BASE = 5000000000;
 export const isVideoWorld = world => world >= VIDEO_WORLD_BASE;
 
@@ -521,7 +521,7 @@ export function videoRouteForState(db, state, logHash) {
     return candidates.length === 1 ? candidates[0] : null;
 }
 
-// At spawn Zwift can report a position just before the first checkpoint.
+// Beim Start kann Zwift eine Position kurz vor dem ersten Checkpoint melden.
 export function videoStartState(route, state) {
     const t = route?.leadin || route?.lap;
     if (!route?.video || !t || state.roadId !== t.road[0] || state.roadTime == null ||

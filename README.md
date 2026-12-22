@@ -17,9 +17,8 @@ am Zwift-PC die Pfeiltasten zum Abbiegen und Wenden (siehe unten; abschaltbar).
 - Die einzige Verbindung nach außen ist die zu deinem eigenen Zwift-Konto.
 - Zwifts Dateien bleiben unberührt: ZIDEKICK liest sie nur.
 
-**Plattformen:** Windows wird offiziell unterstützt. macOS-Unterstützung ist experimentell, Tester sind herzlich
-willkommen: Erzähl uns in einem [Issue](https://github.com/zidekick/zidekick/issues/new/choose), wie
-es gelaufen ist. Abbiegen per Tipp und die Automatik gibt es nur unter Windows.
+**Plattformen:** Windows wird offiziell unterstützt. macOS-Unterstützung ist experimentell.
+Bitte berichte nach einer echten Fahrt in einem [Issue](https://github.com/zidekick/zidekick/issues/new/choose), wie Navigation und Abbiegen funktionieren.
 
 ## Wofür die Automatik da ist
 
@@ -358,7 +357,7 @@ lange gedrückt wendet). Das ist die einzige Stelle, an der ZIDEKICK nicht nur l
   zeigt einen Hinweis.
 - Nur gekoppelte Geräte (QR-Code oder Code aus der Steuerung) und der Zwift-PC selbst können diese
   Tasten auslösen. Die Steuerung listet die gekoppelten Geräte und kann sie wieder entfernen.
-- Nur unter Windows. `ZIDEKICK starten.cmd --nur-lesen` schaltet die Funktion ab.
+- `--nur-lesen` schaltet die Funktion ab. Unter macOS braucht das Abbiegen die Freigabe für Bedienungshilfen.
 
 ### Automatisch abbiegen („Auto“)
 
